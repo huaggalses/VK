@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import type { Group, PostChunk, Promo, PinnedRef, TopItem } from "./types";
+import type { Group, Post, PostChunk, Promo, PinnedRef, TopItem } from "./types";
 
 /**
  * Чтение статичных JSON-чанков из public/data.
@@ -20,6 +20,26 @@ export const getRecommend = () => read<Promo>("recommend.json");
 export const getTop = () =>
   read<{ period: string; items: TopItem[] }>("top.json");
 export const getFirstChunk = () => read<PostChunk>("posts/page-1.json");
+
+/**
+ * Все посты выгрузки (страницы page-1..N). Нужна при сборке:
+ * по ней генерируются отдельные страницы объявлений /post/{id}/ и sitemap.xml.
+ */
+export function getAllPosts(): Post[] {
+  const out: Post[] = [];
+  for (let page = 1; page < 500; page++) {
+    const file = path.join(DATA_DIR, "posts", `page-${page}.json`);
+    if (!fs.existsSync(file)) break;
+    try {
+      const chunk = JSON.parse(fs.readFileSync(file, "utf8")) as PostChunk;
+      out.push(...chunk.posts);
+      if (chunk.page >= chunk.pages) break;
+    } catch {
+      break;
+    }
+  }
+  return out;
+}
 
 /**
  * Закреплённый пост — первая карточка ленты.

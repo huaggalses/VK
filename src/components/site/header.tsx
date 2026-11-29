@@ -1,5 +1,6 @@
 import { LogoTile } from "./logo";
 import { compact } from "@/lib/format";
+import { withBase } from "@/lib/base-path";
 import type { Group } from "@/lib/types";
 
 function VkIcon({ className }: { className?: string }) {
@@ -10,15 +11,24 @@ function VkIcon({ className }: { className?: string }) {
   );
 }
 
-export function Header({ group }: { group: Group }) {
+export function Header({
+  group,
+  titleAs = "div",
+}: {
+  group: Group;
+  /** На главной название группы — h1 (главный заголовок для поисковика);
+   *  на страницах объявлений h1 — сам текст объявления, тут обычный div. */
+  titleAs?: "h1" | "div";
+}) {
+  const TitleTag = titleAs;
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <a href="/" className="flex min-w-0 items-center gap-3">
+        <a href={withBase("/")} className="flex min-w-0 items-center gap-3">
           <LogoTile />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="truncate font-bold tracking-tight">{group.name}</span>
+              <TitleTag className="truncate font-bold tracking-tight">{group.name}</TitleTag>
             </div>
             <p className="truncate text-xs text-muted-foreground">
               {compact(group.members)} участников · живая лента сообщества

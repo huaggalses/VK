@@ -13,6 +13,9 @@ const nextConfig: NextConfig = {
   ...(isExport
     ? { output: "export", basePath: process.env.NEXT_BASE_PATH || "", images: { unoptimized: true } }
     : { output: "standalone" }),
+  // Слэш в конце URL: GitHub Pages отдаёт только файлы и index.html внутри
+  // папок. /post/117673.html без слэша не поймёт, а /post/117673/ отдаёт.
+  trailingSlash: true,
   typescript: {
     ignoreBuildErrors: true,
   },

@@ -16,7 +16,7 @@ export function Footer({ group }: { group: Group }) {
           </Link>
         </p>
         <p className="hidden md:block">
-          Обновление ленты — раз в 45 минут · статика для GitHub Pages
+          Обновление ленты — каждые 15 минут · статика для GitHub Pages
         </p>
         {/* Кнопка ведёт в сообщения сообщества VK */}
         <a

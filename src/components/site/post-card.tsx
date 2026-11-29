@@ -4,6 +4,7 @@ import { PhotoGrid } from "./photo-grid";
 import { VideoPlayer } from "./video-player";
 import { AudioList } from "./audio-list";
 import { compact, relativeDate, absoluteDate } from "@/lib/format";
+import { withBase } from "@/lib/base-path";
 import type { Post } from "@/lib/types";
 
 /**
@@ -20,7 +21,13 @@ export function PostCard({ post, groupName }: { post: Post; groupName: string })
     >
       <div className="flex items-center gap-3 px-4 pb-3 pt-4">
         <LogoTile className="size-9 rounded-lg" />
-        <div className="min-w-0 flex-1">
+        {/* Шапка карточки — ссылка на отдельную страницу объявления:
+            внутренняя перелинковка + удобный вход для гостей из поиска */}
+        <a
+          href={withBase(`/post/${post.id}/`)}
+          className="min-w-0 flex-1 transition hover:opacity-75"
+          title="Открыть страницу объявления"
+        >
           <p className="text-sm font-semibold leading-tight">{groupName}</p>
           <div className="flex items-center gap-2">
             <time
@@ -38,7 +45,7 @@ export function PostCard({ post, groupName }: { post: Post; groupName: string })
               </span>
             )}
           </div>
-        </div>
+        </a>
       </div>
 
       <PhotoGrid photos={post.photos} postId={post.id} />

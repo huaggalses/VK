@@ -1,7 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+
 User-agent: Googlebot
 Allow: /
 
 User-agent: Bingbot
+Allow: /
+
+User-agent: YandexBot
 Allow: /
 
 User-agent: Twitterbot
@@ -10,6 +17,4 @@ Allow: /
 User-agent: facebookexternalhit
 Allow: /
 
-User-agent: *
-Disallow: /admin
-Allow: /
+Sitemap: https://huaggalses.github.io/VK/sitemap.xml
