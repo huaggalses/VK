@@ -253,7 +253,9 @@ async function main() {
     return;
   }
 
-  const wall = await api("wall.get", { domain: GROUP, count: 60, filter: "owner" });
+  // count: 100 — максимум wall.get за один запрос: столько отдельных страниц
+  // /post/{id}/ попадёт в sitemap и выдачу поисковиков (окно объявлений сайта).
+  const wall = await api("wall.get", { domain: GROUP, count: 100, filter: "owner" });
   const posts = normalizeWall(wall.items);
   log(`  ✓ получено постов: ${posts.length} (всего на стене: ${wall.count})`);
   if (posts.length === 0) throw new Error("wall.get вернул 0 постов — проверьте группу");
