@@ -1,4 +1,8 @@
-import { Megaphone, ArrowRight } from "lucide-react";
+"use client";
+
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { Megaphone, ArrowRight, X } from "lucide-react";
 import { withBase } from "@/lib/base-path";
 import { compact } from "@/lib/format";
 import type { Promo } from "@/lib/types";
@@ -8,6 +12,11 @@ import type { Promo } from "@/lib/types";
  * Градиентная рамка выделяет карточку, бейдж «Реклама» и ЕРИД — по закону.
  * Платного рекламодателя нет (promo.json = null) — слот не пустует:
  * вместо него показывается типовая карточка «Ваша реклама здесь».
+ *
+ * Картинка не обрезается: она занимает свою ширину целиком и подстраивается
+ * под собственные пропорции (как единственное фото объявления), поэтому
+ * рекламодатель видит весь свой макет без потерь. Клик открывает
+ * полноэкранный просмотр — тот же лайтбокс-режим, что и у фото объявлений.
  */
 export function PromoCard({
   promo,
@@ -18,7 +27,54 @@ export function PromoCard({
   members?: number;
   adUrl?: string;
 }) {
+  const [zoom, setZoom] = useState(false);
+
+  // Лайтбокс: блокируем прокрутку страницы и закрываем по Esc
+  useEffect(() => {
+    if (!zoom) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoom(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [zoom]);
+
   if (!promo) return <HousePromo members={members} adUrl={adUrl} />;
+
+  // Лайтбокс рендерим через портал в <body>: у карточки есть анимация и
+  // transform — они ломают position: fixed, поэтому просмотр должен жить
+  // вне карточки, поверх всего документа (как у фото объявлений).
+  const overlay = zoom ? (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Просмотр рекламной картинки"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-3 sm:p-8"
+      onClick={() => setZoom(false)}
+    >
+      <button
+        type="button"
+        onClick={() => setZoom(false)}
+        aria-label="Закрыть просмотр"
+        className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur transition hover:bg-white/25"
+      >
+        <X className="h-6 w-6" />
+      </button>
+      <img
+        src={withBase(promo.image)}
+        alt={`Реклама: ${promo.advertiser}`}
+        draggable={false}
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-[88vh] max-w-full select-none rounded-lg object-contain shadow-2xl"
+      />
+    </div>
+  ) : null;
+
   return (
     <div className="fade-up rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-orange-400 p-[1.5px] shadow-md shadow-fuchsia-500/10">
       <div className="rounded-[14.5px] bg-card p-4 sm:p-5">
@@ -30,14 +86,21 @@ export function PromoCard({
           <span className="text-[10px] text-muted-foreground">ЕРИД: {promo.erid}</span>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-center">
-          <div className="overflow-hidden rounded-xl border">
-            <img
-              src={withBase(promo.image)}
-              alt={`Реклама: ${promo.advertiser}`}
-              className="aspect-[16/10] w-full object-cover"
-              loading="lazy"
-            />
+        <div className="grid gap-4 sm:grid-cols-[240px_minmax(0,1fr)] sm:items-center">
+          <div className="overflow-hidden rounded-xl border bg-muted">
+            <button
+              type="button"
+              onClick={() => setZoom(true)}
+              aria-label="Открыть рекламную картинку на весь экран"
+              className="block w-full cursor-zoom-in focus:outline-none"
+            >
+              <img
+                src={withBase(promo.image)}
+                alt={`Реклама: ${promo.advertiser}`}
+                loading="lazy"
+                className="h-auto max-h-[600px] w-full object-contain transition duration-500 hover:scale-[1.02]"
+              />
+            </button>
           </div>
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -61,6 +124,10 @@ export function PromoCard({
           Партнёрский материал · размечен как реклама, токен ЕРИД передаётся через ОРД
         </p>
       </div>
+
+      {overlay && typeof document !== "undefined"
+        ? createPortal(overlay, document.body)
+        : overlay}
     </div>
   );
 }
